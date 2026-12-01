@@ -52,16 +52,16 @@ class GameInstance:
         self.entity = (x, y, dx, dy)
         
         return 0                        #return default
-
-window = pygame.display.set_mode((400, 300))
-game = GameInstance()
-while game.update()!=-1:
-    for event in pygame.event.get():
-        if event.type==pygame.QUIT:
-            pygame.quit()
-            quit()
-        if event.type==pygame.KEYDOWN:
-            game.add_ball()
-    game.render(window)
-    time.sleep(0.2)
-print(game.entity)
+if __name__=="__main__":
+    window = pygame.display.set_mode((400, 300))
+    game = GameInstance()
+    while game.update()!=-1:
+        for event in pygame.event.get():
+            if event.type==pygame.QUIT:
+                pygame.quit()
+                quit()
+            if event.type==pygame.KEYDOWN:
+                game.add_ball()
+        game.render(window)
+        time.sleep(0.2)
+    print(game.entity)
