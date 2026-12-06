@@ -1,67 +1,83 @@
 import pygame
 import random
-import time
 
 class GameInstance:
+	def __init__(self):
+		self.grid = [[0 for i in range(5)]for j in range(5)]
 
-    def __init__(self):
-        '''only works on 400*300 windows (rendering)'''
-        self.padel = 200
-        self.padel_size = 40
-        self.entity = (-1, -1, 0, 0)
+	def get_game_state(self):
+		return self.grid
 
-    def reset(self):
-        self.padel = 200
-        self.entity = (-1, -1, 0, 0)
+	def get_player_position(self):
+		for y in range(len(self.grid)):
+					for x in range(len(self.grid[y])):
+						if self.grid[y][x]==1:
+							return [y, x]
+		
+	def get_exit_position(self):
+		for y in range(len(self.grid)):
+					for x in range(len(self.grid[y])):
+						if self.grid[y][x]==2:
+							return [y, x]
 
-    def add_ball(self):
-        self.entity = (random.randint(0, 400), 0, random.randint(0, 10), 10)
+	def action(self, a):
+		has_won = False
+
+		player_pos = self.get_player_position()
+		print(player_pos)
+		input()
+		self.grid[player_pos[0]][player_pos[1]] = 0
+		if a==1:
+			player_pos[0] = max(player_pos[0]-1, 0)
+		elif a==2:
+			player_pos[0] = min(player_pos[0]+1, len(self.grid))
+		elif a==3:
+			player_pos[1] = max(player_pos[1]-1, 0)
+		elif a==4:
+			player_pos[1] = min(player_pos[1]+1, len(self.grid[0]))
+
+		if self.grid[player_pos[0]-1][player_pos[1]-1] == 2:
+			has_won = True
+			return has_won
+		
+		self.grid[player_pos[0]-1][player_pos[1]-1] = 1
+		return has_won
+
+	def set_player_position(self, y, x):
+		player_pos = self.get_player_position()
+		if not player_pos is None:
+			self.grid[player_pos[0]][player_pos[1]] = 0
+		self.grid[y-1][x-1] = 1
+
+	def set_random_exit_position(self):
+		exit_pos = self.get_exit_position()
+		if not exit_pos is None:
+			self.grid[exit_pos[0]][exit_pos[1]] = 0
+		
+		exit_pos = [random.randint(0, len(self.grid)-1), random.randint(0, len(self.grid[0])-1)-1]
+		while self.grid[exit_pos[0]][exit_pos[1]]==1:
+			exit_pos = [random.randint(0, len(self.grid)), random.randint(0, len(self.grid[0]))-1]
+		self.grid[exit_pos[0]][exit_pos[1]] = 2
+
+	def set_random_player_position(self):
+		self.set_player_position(random.randint(0, len(self.grid)), random.randint(0, len(self.grid[0]))-1)
+		
+		
+	
+	def render(self):
+		for column in self.grid:
+			print(column)
+
+	def reset(self):
+		self.set_random_player_position()
+		self.set_random_exit_position()
+
+	
 
 
-    def render(self, surface):
-        surface.fill((0, 0, 0))
-
-        pygame.draw.circle(surface, (255, 0, 0), (self.entity[0], self.entity[1]), 20)
-        pygame.draw.rect(surface, (0, 255, 0), (self.padel-self.padel_size/2, 270, self.padel_size, 10))
-        pygame.display.flip()
-
-
-    def action(self, action):
-        if action == 1:
-            padel+=5
-        elif action == 2:
-            padel-=5
-
-
-    def update(self):                   #value returned is score
-        x, y, dx, dy = self.entity
-
-        x+=dx
-        y+=dy
-
-        if y>300:
-            return -1                    #return failure
-        
-        if int(x) not in range(400):
-            dx=-dx                      #ball bounces
-
-        if y==260 and x in range(self.padel-self.padel_size//2, self.padel+self.padel_size//2):
-            self.entity = (-1, -1, 0, 0)
-            return 1                    #return success
-        
-        self.entity = (x, y, dx, dy)
-        
-        return 0                        #return default
 if __name__=="__main__":
-    window = pygame.display.set_mode((400, 300))
-    game = GameInstance()
-    while game.update()!=-1:
-        for event in pygame.event.get():
-            if event.type==pygame.QUIT:
-                pygame.quit()
-                quit()
-            if event.type==pygame.KEYDOWN:
-                game.add_ball()
-        game.render(window)
-        time.sleep(0.2)
-    print(game.entity)
+	gameInstance = GameInstance()
+	gameInstance.reset()
+	
+	while not gameInstance.action(int(input(">>>"))):
+		gameInstance.render()
